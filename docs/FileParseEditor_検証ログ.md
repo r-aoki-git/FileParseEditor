@@ -84,7 +84,40 @@
 この章は`scripts/Run-UnitTests.ps1`を実行すると、次の2行の間が書き換わる（手で編集しない）。
 
 <!-- 単体テストの結果（自動）：ここから -->
-（未実施：`scripts/Run-UnitTests.ps1`を実行すると、ここに結果が書き込まれる）
+
+| 項目 | 内容 |
+|---|---|
+| 実行日時 | 2026-11-27 11:37 UTC+09:00 |
+| 実施者 | 青木蓮 |
+| 対象コミット | 73b42c4 |
+| 実行環境 | Microsoft Windows 11 Pro（バージョン 10.0.26200） ／ .NET SDK 9.0.313（ランタイム 8.0.26） |
+| 結果 | **284 件中 284 件成功、0 件失敗** |
+| 行カバレッジ（FileParseEditor.Core） | 98.3%（819行中805行） |
+| 分岐カバレッジ（FileParseEditor.Core） | 91.4%（245分岐中224分岐） |
+
+テストクラスごとの件数（テスト仕様書の「単体テスト」シートと対応する）
+
+| テストクラス | 件数 | 成功 |
+|---|---|---|
+| Models.DocumentSessionEditTests | 33 | 33 |
+| Models.DocumentSessionSaveTests | 17 | 17 |
+| Models.DocumentSessionTests | 10 | 10 |
+| Models.EditHistoryTests | 9 | 9 |
+| Models.LfcValueNotationFormatTests | 29 | 29 |
+| Models.LfcValueNotationParseTests | 38 | 38 |
+| Mvvm.AsyncRelayCommandTests | 6 | 6 |
+| Mvvm.BulkObservableCollectionTests | 6 | 6 |
+| Mvvm.ObservableObjectTests | 4 | 4 |
+| Mvvm.RelayCommandTests | 5 | 5 |
+| ViewModels.ListItemBuilderTests | 7 | 7 |
+| ViewModels.ListItemTests | 12 | 12 |
+| ViewModels.MainViewModelEditTests | 43 | 43 |
+| ViewModels.MainViewModelOpenTests | 26 | 26 |
+| ViewModels.MainViewModelResponsivenessTests | 8 | 8 |
+| ViewModels.MainViewModelSaveTests | 31 | 31 |
+
+カバレッジは coverlet で計測した（`dotnet test --collect:"XPlat Code Coverage"`）。WPF のプロジェクト（画面）は単体テストの対象外のため、画面の操作は機能テスト・エラーケーステストで確認する。
+
 <!-- 単体テストの結果（自動）：ここまで -->
 
 ---
