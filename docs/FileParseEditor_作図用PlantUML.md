@@ -161,6 +161,10 @@ package "FileParseEditor.Core" {
             ~AsyncRelayCommand(execute : Func<Task>, canExecute : Func<bool>)
             ~ExecuteAsync() : Task
         }
+        class WindowClosingGuard {
+            +WindowClosingGuard(confirmCloseAsync : Func<Task<bool>>, requestClose : Action)
+            +HandleClosingAsync(e : CancelEventArgs) : Task
+        }
         class "BulkObservableCollection<T>" as BulkObservableCollection <<internal>> {
             ~ReplaceAll(items : IEnumerable<T>) : void
         }
@@ -374,6 +378,7 @@ InputDialogService ..|> IInputDialogService
 InputDialogService ..> SectionNameDialog : shows
 InputDialogService ..> AddKeyDialog : shows
 MainWindow ..> MainViewModel : DataContext
+MainWindow o-- "1" WindowClosingGuard
 App ..> MainWindow : creates
 App ..> MainViewModel : creates
 

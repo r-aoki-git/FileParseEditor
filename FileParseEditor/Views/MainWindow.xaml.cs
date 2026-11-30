@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using FileParseEditor.Core.Mvvm;
 using FileParseEditor.Core.ViewModels;
 
 namespace FileParseEditor.Views;
@@ -10,13 +11,18 @@ namespace FileParseEditor.Views;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private readonly WindowClosingGuard _closingGuard;
+
     public MainWindow()
     {
         InitializeComponent();
-    }
 
-    // 保存していない変更の確認が済み、閉じてよいと分かったか
-    private bool _closeConfirmed;
+        // Closing イベントの処理中に Close を呼ぶと例外になるため、改めて閉じるときは
+        // 画面のスレッドに後で実行させる（Closing イベントの処理が終わってから閉じる）
+        _closingGuard = new WindowClosingGuard(
+            () => ViewModel.ConfirmCloseWindowAsync(),
+            () => Dispatcher.InvokeAsync(Close));
+    }
 
     private MainViewModel ViewModel => (MainViewModel)DataContext;
 
@@ -40,21 +46,8 @@ public partial class MainWindow : Window
     private void OnExitMenuItemClick(object sender, RoutedEventArgs e) => Close();
 
     /// <summary>
-    /// 閉じる前に、保存していない変更を確認する（基本設計書 8-5）。
-    /// 確認と保存は非同期のため、いったん閉じるのを取り消し、閉じてよいと分かってから改めて閉じる。
+    /// 閉じる前に、保存していない変更を確認する（基本設計書 8-5）。閉じる・閉じないの決め方は <see cref="WindowClosingGuard"/> を参照。
+    /// イベントハンドラーは戻り値を返せないため async void とする（確認中の例外は、アプリ全体の例外ハンドラーに伝わる）。
     /// </summary>
-    private async void OnClosing(object? sender, CancelEventArgs e)
-    {
-        if (_closeConfirmed)
-        {
-            return;
-        }
-
-        e.Cancel = true;
-        if (await ViewModel.ConfirmCloseWindowAsync())
-        {
-            _closeConfirmed = true;
-            Close();
-        }
-    }
+    private async void OnClosing(object? sender, CancelEventArgs e) => await _closingGuard.HandleClosingAsync(e);
 }
