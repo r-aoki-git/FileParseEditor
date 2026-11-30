@@ -15,7 +15,8 @@ FileParseEditor/            WPF アプリ（net8.0-windows）… 画面と、WPF
 └── Services/                 ダイアログ・メッセージボックスの実装
 
 FileParseEditor.Core/       クラスライブラリ（net8.0）… 画面に依存しない処理
-├── Mvvm/                     MVVM の基盤（ObservableObject、RelayCommand・AsyncRelayCommand、BulkObservableCollection）
+├── Mvvm/                     MVVM の基盤（ObservableObject、RelayCommand・AsyncRelayCommand、BulkObservableCollection）、
+│                             ウィンドウを閉じる前の確認（WindowClosingGuard）
 ├── Models/                   文書の管理（DocumentSession）、元に戻す履歴（EditHistory）、値の表記の変換（LfcValueNotation）
 ├── ViewModels/               画面の表示内容とコマンド（MainViewModel）、ダイアログを伴う編集の流れ（EditDialogFlow）、
 │                             保存と保存していない変更の確認の流れ（FileSaveFlow）、

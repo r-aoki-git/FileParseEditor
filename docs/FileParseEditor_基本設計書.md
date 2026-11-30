@@ -357,6 +357,7 @@ FileParseEditor.Tests ──参照──▶ FileParseEditor.Core
 | | `CommandBase` | 抽象クラス（internal） | `ICommand`の共通部分（実行できる条件が変わったことの通知） |
 | | `RelayCommand` | クラス（internal） | すぐに終わる処理のコマンド。実行する処理と、実行できる条件を受け取る |
 | | `AsyncRelayCommand` | クラス（internal） | 時間のかかる処理（ファイルの読み書き）を非同期に実行するコマンド。実行中は重ねて実行できない（7-6） |
+| | `WindowClosingGuard` | クラス | ウィンドウを閉じる前の確認と、`Closing`イベントでの閉じる・閉じないの決め方（8-5）。`MainWindow`から使う |
 | | `BulkObservableCollection<T>` | クラス（internal） | 中身をまとめて入れ替え、変更の通知を1回にする`ObservableCollection<T>`（7-7） |
 | `FileParseEditor.Core.Models` | `DocumentSession` | クラス | 編集中の文書（`LfcDocument`）、ファイルのパス、診断情報、保存済みの内容、元に戻す履歴をまとめて管理し、6章の操作を行う |
 | | `EditHistory` | クラス | 元に戻す履歴（`ToText()`の結果）を最大100件保持する |
@@ -415,6 +416,7 @@ FileParseEditor.Tests ──参照──▶ FileParseEditor.Core
 | `DocumentSession` ⇢ `LfcValueNotation` | 依存（使用） | 値の表記の変換 |
 | `LfcValueNotation` ⇢ `LfcDocument` | 依存（使用） | 変換に作業用の文書を使う（5章） |
 | `MainWindow` ⇢ `MainViewModel` | 依存（`DataContext`） | バインディングで表示・操作する |
+| `MainWindow` → `WindowClosingGuard` | 集約（1 対 1） | 閉じる前の確認を、`Closing`イベントから任せる（8-5） |
 | `FileDialogService`・`MessageService`・`InputDialogService` → 各インターフェイス | 実現 | WPFの標準ダイアログ・自作のダイアログで実装する |
 
 ### 7-5. 主なクラスのメンバー
@@ -545,9 +547,12 @@ FileParseEditor.Tests ──参照──▶ FileParseEditor.Core
 
 ### 8-5. 終了（F8）
 
-1. 利用者がウィンドウの閉じるボタンを押す。`MainWindow`の`Closing`イベントで、いったん閉じるのを取り消し（確認と保存は非同期のため）、`MainViewModel.ConfirmCloseWindowAsync`の完了を待つ
-2. `MainViewModel`は、読み書き中なら`false`を返す。そうでなければ、変更があれば M01 で確認し（6-10）、「はい」なら上書き保存する
-3. `ConfirmCloseWindowAsync`が`true`を返した場合、`MainWindow`は改めて閉じる（このときは確認しない）。`false`の場合は終了しない
+1. 利用者がウィンドウの閉じるボタンを押す（メニューの「終了」、Alt+F4 も同じ）。`MainWindow`の`Closing`イベントで、`WindowClosingGuard.HandleClosingAsync`を呼び出す
+2. `WindowClosingGuard`は`MainViewModel.ConfirmCloseWindowAsync`を呼び出す。`MainViewModel`は、読み書き中なら`false`を返す。そうでなければ、変更があれば M01 で確認し（6-10）、「はい」なら上書き保存する
+3. 確認の結果がその場で決まった場合（変更なし、「いいえ」「キャンセル」、保存のダイアログのキャンセルなど）は、同じ`Closing`イベントの中で、閉じてよければそのまま閉じ、そうでなければ閉じるのを取り消す
+4. 保存を待つ場合は、いったん閉じるのを取り消し、保存が終わって`true`が返ったら、`Closing`イベントの処理が終わった後で改めて閉じる（このときは確認しない）。`false`の場合は終了しない
+
+WPF では、`Closing`イベントの処理中に`Close`を呼ぶと例外（`InvalidOperationException`）になる。そのため、3 の場合は`Close`を呼ばず、4 の場合も`Dispatcher.InvokeAsync`で`Closing`イベントの後に閉じる。この判断を画面に依存しない`WindowClosingGuard`（`FileParseEditor.Core`）に置き、単体テストで確認する。
 
 ---
 
