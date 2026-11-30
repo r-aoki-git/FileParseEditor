@@ -336,7 +336,11 @@ public sealed class MainViewModel : ObservableObject
         }
 
         _session.SetValue(section.Name, key.Key, result.Values);
-        RefreshKeyList(key.Key);
+
+        // 変更したキーの行だけを差し替える（キーの多いセクションでも一覧全体を作り直さない。基本設計書 7-7）
+        var updated = BuildKeyItem(section.Name, key.Key);
+        _keys[_keys.IndexOf(key)] = updated;
+        SelectKey(updated);
         RefreshDocumentState();
     }
 
@@ -353,7 +357,11 @@ public sealed class MainViewModel : ObservableObject
         {
             return;
         }
-        RefreshKeyList(addedKey);
+
+        // 追加したキーはセクションの末尾に入るため、その行だけを一覧の末尾に加える（基本設計書 6-4、7-7）
+        var added = BuildKeyItem(section.Name, addedKey);
+        _keys.Add(added);
+        SelectKey(added);
         RefreshDocumentState();
     }
 
@@ -367,15 +375,13 @@ public sealed class MainViewModel : ObservableObject
         }
 
         // 確認は行わない（元に戻すで戻せるため。基本設計書 6-5）
-        var index = Keys.IndexOf(key);
+        // 削除したキーの行だけを一覧から取り除く（基本設計書 7-7）
+        var index = _keys.IndexOf(key);
         _session.RemoveKey(section.Name, key.Key);
-        RefreshKeyList(null);
+        _keys.RemoveAt(index);
 
         // 削除したキーの次のキー（末尾だった場合は前のキー）を選択する
-        if (Keys.Count > 0)
-        {
-            SelectKey(Keys[Math.Min(index, Keys.Count - 1)]);
-        }
+        SelectKey(_keys.Count > 0 ? _keys[Math.Min(index, _keys.Count - 1)] : null);
         RefreshDocumentState();
     }
 
@@ -454,6 +460,10 @@ public sealed class MainViewModel : ObservableObject
         }
         SelectKey(selected);
     }
+
+    /// <summary>文書にあるキーの、一覧の1行を作る。</summary>
+    private KeyListItem BuildKeyItem(string sectionName, string key) =>
+        KeyListItem.ForKey(key, _session.Document.Get(sectionName, key));
 
     /// <summary>キーを選択し、値の編集欄をそのキーの値の表記にする。同じ値の行を選び直した場合も編集欄を更新する。</summary>
     private void SelectKey(KeyListItem? item)

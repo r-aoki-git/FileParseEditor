@@ -4,7 +4,7 @@
 
 | ファイル | 内容 |
 |---|---|
-| `FileParserLib.dll` | LFCファイル読み書きライブラリ。`FileParserLib`リポジトリの`main`（コミット `7f0df8f`）を`dotnet build -c Release`でビルドしたもの（対象フレームワーク：`net8.0`） |
+| `FileParserLib.dll` | LFCファイル読み書きライブラリ。`FileParserLib`リポジトリのコミット `e67b809`（キーの多いセクションで、キーを探す処理に時間がかかる問題の修正）を`dotnet build -c Release`でビルドしたもの（対象フレームワーク：`net8.0`） |
 
 ## 差し替える場合
 
