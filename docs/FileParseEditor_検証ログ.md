@@ -87,12 +87,12 @@
 
 | 項目 | 内容 |
 |---|---|
-| 実行日時 | 2026-11-30 13:39 UTC+09:00 |
+| 実行日時 | 2026-12-01 11:17 UTC+09:00 |
 | 実施者 | 青木蓮 |
-| 対象コミット | 28d7c82 |
+| 対象コミット | aa2d384（未コミットの変更あり） |
 | 実行環境 | Microsoft Windows 11 Pro（バージョン 10.0.26200） ／ .NET SDK 9.0.313（ランタイム 8.0.26） |
-| 結果 | **295 件中 295 件成功、0 件失敗** |
-| 行カバレッジ（FileParseEditor.Core） | 98.3%（843行中829行） |
+| 結果 | **301 件中 301 件成功、0 件失敗** |
+| 行カバレッジ（FileParseEditor.Core） | 98.3%（845行中831行） |
 | 分岐カバレッジ（FileParseEditor.Core） | 91.6%（251分岐中230分岐） |
 
 テストクラスごとの件数（テスト仕様書の「単体テスト」シートと対応する）
@@ -114,7 +114,7 @@
 | ViewModels.ListItemTests | 12 | 12 |
 | ViewModels.MainViewModelEditTests | 43 | 43 |
 | ViewModels.MainViewModelOpenTests | 26 | 26 |
-| ViewModels.MainViewModelResponsivenessTests | 8 | 8 |
+| ViewModels.MainViewModelResponsivenessTests | 14 | 14 |
 | ViewModels.MainViewModelSaveTests | 31 | 31 |
 
 カバレッジは coverlet で計測した（`dotnet test --collect:"XPlat Code Coverage"`）。WPF のプロジェクト（画面）は単体テストの対象外のため、画面の操作は機能テスト・エラーケーステストで確認する。
