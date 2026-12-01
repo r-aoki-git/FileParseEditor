@@ -87,20 +87,20 @@
 
 | 項目 | 内容 |
 |---|---|
-| 実行日時 | 2026-12-01 11:17 UTC+09:00 |
+| 実行日時 | 2026-12-01 11:47 UTC+09:00 |
 | 実施者 | 青木蓮 |
-| 対象コミット | aa2d384（未コミットの変更あり） |
+| 対象コミット | da21171 |
 | 実行環境 | Microsoft Windows 11 Pro（バージョン 10.0.26200） ／ .NET SDK 9.0.313（ランタイム 8.0.26） |
-| 結果 | **301 件中 301 件成功、0 件失敗** |
-| 行カバレッジ（FileParseEditor.Core） | 98.3%（845行中831行） |
-| 分岐カバレッジ（FileParseEditor.Core） | 91.6%（251分岐中230分岐） |
+| 結果 | **310 件中 310 件成功、0 件失敗** |
+| 行カバレッジ（FileParseEditor.Core） | 98.4%（854行中840行） |
+| 分岐カバレッジ（FileParseEditor.Core） | 91.7%（253分岐中232分岐） |
 
 テストクラスごとの件数（テスト仕様書の「単体テスト」シートと対応する）
 
 | テストクラス | 件数 | 成功 |
 |---|---|---|
 | Models.DocumentSessionEditTests | 33 | 33 |
-| Models.DocumentSessionSaveTests | 17 | 17 |
+| Models.DocumentSessionSaveTests | 22 | 22 |
 | Models.DocumentSessionTests | 10 | 10 |
 | Models.EditHistoryTests | 9 | 9 |
 | Models.LfcValueNotationFormatTests | 29 | 29 |
@@ -115,7 +115,7 @@
 | ViewModels.MainViewModelEditTests | 43 | 43 |
 | ViewModels.MainViewModelOpenTests | 26 | 26 |
 | ViewModels.MainViewModelResponsivenessTests | 14 | 14 |
-| ViewModels.MainViewModelSaveTests | 31 | 31 |
+| ViewModels.MainViewModelSaveTests | 35 | 35 |
 
 カバレッジは coverlet で計測した（`dotnet test --collect:"XPlat Code Coverage"`）。WPF のプロジェクト（画面）は単体テストの対象外のため、画面の操作は機能テスト・エラーケーステストで確認する。
 
