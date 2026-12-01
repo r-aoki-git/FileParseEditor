@@ -276,18 +276,18 @@ public class DocumentSessionEditTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Undo_KeepsLoadDiagnostics()
+    public async Task Undo_KeepsFileDiagnostics()
     {
         // 作り直した文書には Error の行が含まれないため診断情報は0件になるが、表示するのは開いた時点のもの
         var session = new DocumentSession();
         await session.OpenFileAsync(_dir.WriteText("errors.lfc", "[A]\nK = 1\nK = 2\n"));
-        var diagnostics = session.LoadDiagnostics;
+        var diagnostics = session.FileDiagnostics;
         session.SetValue("A", "K", new LfcValue[] { 3 });
 
         session.UndoLastEdit();
 
-        Assert.Same(diagnostics, session.LoadDiagnostics);
-        Assert.Single(session.LoadDiagnostics);
+        Assert.Same(diagnostics, session.FileDiagnostics);
+        Assert.Single(session.FileDiagnostics);
     }
 
     [Fact]

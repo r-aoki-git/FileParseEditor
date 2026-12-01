@@ -127,7 +127,7 @@ package "FileParseEditor.Core" {
         class DocumentSession <<internal>> {
             ~Document : LfcDocument
             ~FilePath : string
-            ~LoadDiagnostics : IReadOnlyList<LfcDiagnostic>
+            ~FileDiagnostics : IReadOnlyList<LfcDiagnostic>
             ~CurrentText : string
             ~IsModified : bool
             ~CanUndo : bool

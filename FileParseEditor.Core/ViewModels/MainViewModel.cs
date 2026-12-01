@@ -41,6 +41,9 @@ public sealed class MainViewModel : ObservableObject
     private string _previewText = "";
     private bool _isBusy;
 
+    // 診断情報一覧に表示している診断情報。開く・新規作成・保存で入れ替わった場合だけ、一覧を作り直すために使う
+    private IReadOnlyList<LfcDiagnostic>? _shownDiagnostics;
+
     public MainViewModel(IFileDialogService fileDialogService, IMessageService messageService, IInputDialogService inputDialogService)
     {
         ArgumentNullException.ThrowIfNull(fileDialogService);
@@ -162,7 +165,7 @@ public sealed class MainViewModel : ObservableObject
         set => SetProperty(ref _editingValueText, value ?? "");
     }
 
-    /// <summary>ファイルを開いた時点の診断情報の一覧。</summary>
+    /// <summary>開いた・保存したファイルの診断情報の一覧（基本設計書 3-4-5）。</summary>
     public ReadOnlyObservableCollection<DiagnosticListItem> Diagnostics { get; }
 
     /// <summary>保存していない変更を確認してから、新規作成する（基本設計書 6-2）。</summary>
@@ -434,9 +437,6 @@ public sealed class MainViewModel : ObservableObject
         _selectedSection = (sectionName is null ? null : FindSection(sectionName)) ?? _sections[0];
         OnPropertyChanged(nameof(SelectedSection));
         RefreshKeyList(keyName);
-
-        _diagnostics.ReplaceAll(ListItemBuilder.BuildDiagnosticItems(_session.LoadDiagnostics));
-
         RefreshDocumentState();
     }
 
@@ -475,9 +475,16 @@ public sealed class MainViewModel : ObservableObject
         RaiseCanExecuteChangedForAll();
     }
 
-    /// <summary>タイトル・ステータスバー・保存イメージと、コマンドの実行できる条件を更新する。</summary>
+    /// <summary>タイトル・ステータスバー・保存イメージ・診断情報一覧と、コマンドの実行できる条件を更新する。</summary>
     private void RefreshDocumentState()
     {
+        // 診断情報は、開く・新規作成・保存のときだけ変わる。変わった場合だけ一覧を作り直す
+        if (!ReferenceEquals(_shownDiagnostics, _session.FileDiagnostics))
+        {
+            _shownDiagnostics = _session.FileDiagnostics;
+            _diagnostics.ReplaceAll(ListItemBuilder.BuildDiagnosticItems(_shownDiagnostics));
+        }
+
         var fileName = _session.FilePath is null ? UntitledName : Path.GetFileName(_session.FilePath);
         Title = $"{ApplicationName} - {fileName}{(_session.IsModified ? " *" : "")}";
 
@@ -512,5 +519,5 @@ public sealed class MainViewModel : ObservableObject
     }
 
     private int CountDiagnostics(LfcDiagnosticSeverity severity) =>
-        ListItemBuilder.CountDiagnostics(_session.LoadDiagnostics, severity);
+        ListItemBuilder.CountDiagnostics(_session.FileDiagnostics, severity);
 }
