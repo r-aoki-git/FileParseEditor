@@ -87,13 +87,13 @@
 
 | 項目 | 内容 |
 |---|---|
-| 実行日時 | 2026-11-27 11:37 UTC+09:00 |
+| 実行日時 | 2026-11-30 13:39 UTC+09:00 |
 | 実施者 | 青木蓮 |
-| 対象コミット | 73b42c4 |
+| 対象コミット | 28d7c82 |
 | 実行環境 | Microsoft Windows 11 Pro（バージョン 10.0.26200） ／ .NET SDK 9.0.313（ランタイム 8.0.26） |
-| 結果 | **284 件中 284 件成功、0 件失敗** |
-| 行カバレッジ（FileParseEditor.Core） | 98.3%（819行中805行） |
-| 分岐カバレッジ（FileParseEditor.Core） | 91.4%（245分岐中224分岐） |
+| 結果 | **295 件中 295 件成功、0 件失敗** |
+| 行カバレッジ（FileParseEditor.Core） | 98.3%（843行中829行） |
+| 分岐カバレッジ（FileParseEditor.Core） | 91.6%（251分岐中230分岐） |
 
 テストクラスごとの件数（テスト仕様書の「単体テスト」シートと対応する）
 
@@ -109,6 +109,7 @@
 | Mvvm.BulkObservableCollectionTests | 6 | 6 |
 | Mvvm.ObservableObjectTests | 4 | 4 |
 | Mvvm.RelayCommandTests | 5 | 5 |
+| Mvvm.WindowClosingGuardTests | 11 | 11 |
 | ViewModels.ListItemBuilderTests | 7 | 7 |
 | ViewModels.ListItemTests | 12 | 12 |
 | ViewModels.MainViewModelEditTests | 43 | 43 |
