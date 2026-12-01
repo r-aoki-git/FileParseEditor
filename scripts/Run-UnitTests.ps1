@@ -54,19 +54,6 @@ function Get-OsDescription {
     return [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
 }
 
-function Get-Commit {
-    try {
-        $commit = (& git -C $root rev-parse --short HEAD).Trim()
-        # 追跡していないファイル（エビデンスの画像など）はテストの対象に影響しないため、変更として数えない
-        $changes = & git -C $root status --porcelain --untracked-files=no
-        if ($changes) { $commit += '（未コミットの変更あり）' }
-        return $commit
-    }
-    catch {
-        return '（不明）'
-    }
-}
-
 # 表のセルに書く文字列にする（| と改行は表を崩すため置き換える）
 function ConvertTo-Cell([string]$text) {
     return $text.Replace("`r`n", ' ').Replace("`n", ' ').Replace('|', '\|')
@@ -132,7 +119,7 @@ try {
     $runtime = [regex]::Match($runnerOutput, '\.NET (\d+\.\d+\.\d+)').Groups[1].Value
     $sdk = (& dotnet --version).Trim()
     $environment = "$(Get-OsDescription) ／ .NET SDK $sdk（ランタイム $runtime）"
-    $date = (Get-Date).ToString("yyyy-MM-dd HH:mm 'UTC'zzz", $invariant)
+    $date = (Get-Date).ToString("yyyy-MM-dd HH:mm", $invariant)
     $executorText = if ($Executor.Length -gt 0) { $Executor } else { '（未記入）' }
     $resultText = if ($failed -eq 0 -and $testExit -eq 0) { "**$total 件中 $passed 件成功、$failed 件失敗**" } else { "**$total 件中 $passed 件成功、$failed 件失敗（要確認）**" }
 
@@ -144,7 +131,6 @@ try {
     $lines.Add('|---|---|')
     $lines.Add("| 実行日時 | $date |")
     $lines.Add("| 実施者 | $executorText |")
-    $lines.Add("| 対象コミット | $(Get-Commit) |")
     $lines.Add("| 実行環境 | $environment |")
     $lines.Add("| 結果 | $resultText |")
     $lines.Add("| 行カバレッジ（FileParseEditor.Core） | $lineCoverage |")

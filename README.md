@@ -30,7 +30,7 @@ lib/                        参照する FileParserLib.dll（どのコミット�
 testdata/                   画面操作のテストで使う入力ファイル（testdata/README.md）
 scripts/
 └── Run-UnitTests.ps1         単体テストをカバレッジ付きで実行し、検証ログの「5. 単体テストの結果」を書き換える
-docs/                       要件定義書・基本設計書・スケジュール・作図用 PlantUML・テスト仕様書・テスト実施手順・検証ログ
+docs/                       要件定義書・基本設計書・スケジュール・作図用 PlantUML・テスト仕様書・テスト実施手順・検証ログ・エビデンス
 diagrams/                   作図用 PlantUML を図ごとに分けたファイル
 ```
 
@@ -76,7 +76,7 @@ dotnet build
 dotnet test
 ```
 
-テストを実施して検証ログを更新する手順は、`docs/FileParseEditor_テスト実施手順.md`を参照する。単体テストの結果を検証ログに書き込む場合（Windows）：
+単体テストをカバレッジ付きで実行し、結果を検証ログの「5. 単体テストの結果」に書き込む場合（Windows）：
 
 ```
 powershell -ExecutionPolicy Bypass -File scripts\Run-UnitTests.ps1 -Executor "実施者の名前"
