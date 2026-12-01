@@ -30,7 +30,7 @@ lib/                        参照する FileParserLib.dll（どのコミット�
 testdata/                   画面操作のテストで使う入力ファイル（testdata/README.md）
 scripts/
 └── Run-UnitTests.ps1         単体テストをカバレッジ付きで実行し、検証ログの「5. 単体テストの結果」を書き換える
-docs/                       要件定義書・基本設計書・スケジュール・作図用 PlantUML・テスト仕様書・検証ログ・エビデンス
+docs/                       要件定義書・基本設計書・スケジュール・作図用 PlantUML・テスト仕様書・テスト実施手順・検証ログ・エビデンス
 diagrams/                   作図用 PlantUML を図ごとに分けたファイル
 ```
 
