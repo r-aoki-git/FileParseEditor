@@ -19,7 +19,7 @@ public class DocumentSessionTests
 
         Assert.Empty(session.Document.Sections);
         Assert.Null(session.FilePath);
-        Assert.Empty(session.LoadDiagnostics);
+        Assert.Empty(session.FileDiagnostics);
         Assert.Equal("", session.CurrentText);
         Assert.False(session.IsModified);
     }
@@ -35,7 +35,7 @@ public class DocumentSessionTests
 
         Assert.Equal(new[] { "", "Profile" }, session.Document.Sections);
         Assert.Equal(Path.GetFullPath(path), session.FilePath);
-        Assert.Empty(session.LoadDiagnostics);
+        Assert.Empty(session.FileDiagnostics);
         Assert.Equal(session.Document.ToText(), session.CurrentText);
         Assert.False(session.IsModified);
     }
@@ -65,7 +65,7 @@ public class DocumentSessionTests
 
         Assert.Equal(
             new[] { (LfcDiagnosticSeverity.Error, 3), (LfcDiagnosticSeverity.Error, 4), (LfcDiagnosticSeverity.Warning, 5) },
-            session.LoadDiagnostics.Select(d => (d.Severity, d.Line)));
+            session.FileDiagnostics.Select(d => (d.Severity, d.Line)));
         // Error の行は読み込まれない（重複キーは先勝ち、崩れたセクション行の後のキーは直前のセクションに入る）
         Assert.Equal(new LfcValue[] { "田代" }, session.Document.Get("Profile", "Name"));
         Assert.Equal(new[] { "Name", "Mode" }, session.Document.Keys("Profile"));
@@ -132,7 +132,7 @@ public class DocumentSessionTests
         await session.OpenFileAsync(normalPath);
 
         Assert.Equal(Path.GetFullPath(normalPath), session.FilePath);
-        Assert.Empty(session.LoadDiagnostics);
+        Assert.Empty(session.FileDiagnostics);
         Assert.Equal(new[] { "", "Profile" }, session.Document.Sections);
     }
 
@@ -148,7 +148,7 @@ public class DocumentSessionTests
 
         Assert.Empty(session.Document.Sections);
         Assert.Null(session.FilePath);
-        Assert.Empty(session.LoadDiagnostics);
+        Assert.Empty(session.FileDiagnostics);
         Assert.Equal("", session.CurrentText);
         Assert.False(session.IsModified);
     }

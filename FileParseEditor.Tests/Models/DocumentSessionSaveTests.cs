@@ -74,18 +74,77 @@ public class DocumentSessionSaveTests : IDisposable
     }
 
     [Fact]
-    public async Task Save_KeepsUndoHistoryAndDiagnostics()
+    public async Task Save_KeepsUndoHistory()
     {
         var path = _dir.WriteText("errors.lfc", ErrorContent);
         var session = new DocumentSession();
         await session.OpenFileAsync(path);
-        var diagnostics = session.LoadDiagnostics;
         session.SetValue("A", "K", new LfcValue[] { 3 });
 
         await session.SaveFileAsync(Path.Combine(_dir.Path, "saved.lfc"));
 
-        Assert.True(session.CanUndo);                        // 保存しても元に戻す履歴は消えない（要件定義書 4-4）
-        Assert.Same(diagnostics, session.LoadDiagnostics);   // 診断情報は開いた時点のまま
+        Assert.True(session.CanUndo);   // 保存しても元に戻す履歴は消えない（要件定義書 4-4）
+    }
+
+    // ---- 保存した後の診断情報（基本設計書 3-4-5、6-8） ----
+
+    [Theory]
+    [InlineData("errors.lfc")]   // 元のファイルに上書き（E-02）
+    [InlineData("fixed.lfc")]    // 別の名前で保存（E-03）
+    public async Task Save_FileOpenedWithErrors_DiagnosticsBecomeThoseOfSavedContent(string saveFileName)
+    {
+        var path = _dir.WriteText("errors.lfc", ErrorContent);
+        var session = new DocumentSession();
+        await session.OpenFileAsync(path);
+        Assert.NotEmpty(session.FileDiagnostics);
+
+        await session.SaveFileAsync(Path.Combine(_dir.Path, saveFileName));
+
+        // 保存した内容にはエラーの行がないため、ファイルにないエラーを表示し続けない
+        Assert.Empty(session.FileDiagnostics);
+        Assert.Empty(LfcDocument.Load(Path.Combine(_dir.Path, saveFileName), new LfcLoadOptions { ThrowOnError = false }).Diagnostics);
+    }
+
+    [Fact]
+    public async Task Save_FileOpenedWithWarnings_WarningsAreGone()
+    {
+        // クォートなしの文字列（Warning）は、保存するとクォート付きで書き出される
+        var path = _dir.WriteText("warnings.lfc", "[S]\nMode = Auto\n");
+        var session = new DocumentSession();
+        await session.OpenFileAsync(path);
+        Assert.Single(session.FileDiagnostics);
+
+        await session.SaveFileAsync(path);
+
+        Assert.Empty(session.FileDiagnostics);
+        Assert.Equal("[S]\nMode = \"Auto\"\n", await File.ReadAllTextAsync(path));
+    }
+
+    [Fact]
+    public async Task EditOrUndo_WithoutSaving_KeepsDiagnosticsOfOpenedFile()
+    {
+        var path = _dir.WriteText("errors.lfc", ErrorContent);
+        var session = new DocumentSession();
+        await session.OpenFileAsync(path);
+        var diagnostics = session.FileDiagnostics;
+
+        session.SetValue("A", "K", new LfcValue[] { 3 });
+        session.UndoLastEdit();
+
+        Assert.Same(diagnostics, session.FileDiagnostics);   // ファイルの内容は変わっていないため
+    }
+
+    [Fact]
+    public async Task SaveFailed_KeepsDiagnostics()
+    {
+        var path = _dir.WriteText("errors.lfc", ErrorContent);
+        var session = new DocumentSession();
+        await session.OpenFileAsync(path);
+        var diagnostics = session.FileDiagnostics;
+
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(() => session.SaveFileAsync(Path.Combine(_dir.Path, "missing", "a.lfc")));
+
+        Assert.Same(diagnostics, session.FileDiagnostics);
     }
 
     [Fact]

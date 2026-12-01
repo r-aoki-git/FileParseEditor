@@ -27,7 +27,7 @@ FileParserLib.dll
 |---|---|---|---|
 | F1 | ファイルを開く | ファイルを開くダイアログ、またはドラッグ＆ドロップで指定したLFCファイルを読み込み、表示する | 1, 16 |
 | F2 | 新規作成 | 空のLFCデータを作成する | 2 |
-| F3 | 一覧表示 | セクション一覧、選択したセクションのキー・値・型の一覧、読み込み時の診断情報を表示する | 3, 4, 12 |
+| F3 | 一覧表示 | セクション一覧、選択したセクションのキー・値・型の一覧、開いた・保存したファイルの診断情報を表示する | 3, 4, 12 |
 | F4 | 値の変更 | 選択したキーの値を、LFCの表記で入力して変更する | 5, 15 |
 | F5 | キーの追加・削除 | 選択したセクションにキーを追加する。選択したキーを削除する | 6, 7, 15 |
 | F6 | セクションの追加・削除 | セクションを追加する。選択したセクションを、所属する全キーごと削除する | 8, 9, 15 |
@@ -130,7 +130,8 @@ FileParserLib.dll
 | 行 | 行番号（`LfcDiagnostic.Line`） |
 | メッセージ | `LfcDiagnostic.Message` |
 
-- ファイルを開いた時点の診断情報を表示し、編集・保存・元に戻す操作では変えない（要件定義書4-3）
+- ファイルを開いた時点の診断情報を表示し、編集・元に戻す操作では変えない（要件定義書4-3）
+- 保存した場合は、保存した内容の診断情報（保存した内容を`LfcDocument.Parse`で読み込んだときの診断情報）に更新する。エラーの行は保存されないため、通常は0件になる。開いた時点のエラーを表示し続けると、保存したファイルにないエラーと、その行番号を示してしまうため（6-8）
 - 新規作成した文書では0件とする
 
 #### 3-4-6. ステータスバー
@@ -276,12 +277,13 @@ FileParserLib.dll
 2. エラーを含むファイルを開いた後、そのファイルにまだ保存していない場合は、M03 で確認する（要件定義書4-3）。「いいえ」の場合は中止する
 3. `SaveFileAsync(path)`で、画面を止めずに保存する（7-6）。例外が発生した場合は M12 を表示する（文書と「変更あり」の状態は変えない）
 4. 保存した内容を「保存済みの内容」として記録する（6-11）。エラーを含むファイルの確認は、以降は行わない
+5. 診断情報を、保存した内容のものに更新する（3-4-5）。診断情報一覧とステータスバーの件数も更新する
 
 **名前を付けて保存**
 
 1. ファイルを保存するダイアログで保存先を指定する（初期値は現在のファイル名、新規作成した文書は「無題.lfc」。既存のファイルを選んだ場合の上書き確認はダイアログの標準機能で行う）。キャンセルされたら中止する
 2. 保存先が、エラーを含む状態で開いた元のファイルと同じ場合は、上書き保存の 2 と同じ確認を行う
-3. 以降は上書き保存の 3・4 と同じ。成功した場合は、保存先を現在のファイルのパスとする
+3. 以降は上書き保存の 3〜5 と同じ。成功した場合は、保存先を現在のファイルのパスとする
 
 - 文字コード（UTF-8 BOMなし）・改行コード（LF）は、ライブラリの仕様どおりとする
 - 元に戻す履歴は、保存しても消去しない（要件定義書4-4）
@@ -295,7 +297,7 @@ FileParserLib.dll
 - `ToText()`→`Parse`は、ライブラリのラウンドトリップ要件により、セクション・キー・値と、その順序・コメントの位置が一致する。そのため、削除したキーも元の位置とコメントを含めて戻る（`Set`で戻すと末尾に追加され、コメントも失われるため、この方法を採る）
 - 履歴は最大100件とし、超えた場合は古いものから捨てる
 - ファイルを開く・新規作成で履歴を消去する。保存では消去しない
-- 診断情報は作り直した文書のものではなく、ファイルを開いた時点のものを表示し続ける（作り直した文書には、Errorの行がすでに含まれていないため、診断情報は0件になる）
+- 診断情報は作り直した文書のものではなく、ファイルを開いた・保存した時点のものを表示し続ける（作り直した文書には、Errorの行がすでに含まれていないため、診断情報は0件になる）
 - 元に戻した後は、元に戻す前に選択していたセクション・キーが存在すれば、それを選択する
 
 ### 6-10. 保存していない変更の確認（F8）
@@ -412,7 +414,7 @@ FileParseEditor.Tests ──参照──▶ FileParseEditor.Core
 | `MainViewModel` → `ObservableObject` | 継承 | プロパティの変更を画面に通知する |
 | `DocumentSession` → `LfcDocument` | 集約（1 対 1） | 編集中の文書。元に戻すと別のインスタンスに置き換わる |
 | `DocumentSession` → `EditHistory` | 集約（1 対 1） | 元に戻す履歴 |
-| `DocumentSession` → `LfcDiagnostic` | 集約（1 対 0..*） | ファイルを開いた時点の診断情報 |
+| `DocumentSession` → `LfcDiagnostic` | 集約（1 対 0..*） | 開いた・保存したファイルの診断情報 |
 | `DocumentSession` ⇢ `LfcValueNotation` | 依存（使用） | 値の表記の変換 |
 | `LfcValueNotation` ⇢ `LfcDocument` | 依存（使用） | 変換に作業用の文書を使う（5章） |
 | `MainWindow` ⇢ `MainViewModel` | 依存（`DataContext`） | バインディングで表示・操作する |
@@ -429,7 +431,7 @@ FileParseEditor.Tests ──参照──▶ FileParseEditor.Core
 |---|---|
 | `LfcDocument Document { get; }` | 編集中の文書 |
 | `string? FilePath { get; }` | 開いた・保存したファイルのパス。新規作成した文書は`null` |
-| `IReadOnlyList<LfcDiagnostic> LoadDiagnostics { get; }` | ファイルを開いた時点の診断情報 |
+| `IReadOnlyList<LfcDiagnostic> FileDiagnostics { get; }` | 開いた・保存したファイルの内容の診断情報（3-4-5）。編集・元に戻すでは変わらない |
 | `bool NeedsErrorLossConfirmation(string path)` | 保存先`path`について、エラーの行が失われる確認（M03）が必要か |
 | `string CurrentText { get; }` | 現在の`ToText()`の結果（保存イメージ・「変更あり」の判定に使う） |
 | `bool IsModified { get; }` | 保存していない変更があるか（6-11） |
@@ -437,7 +439,7 @@ FileParseEditor.Tests ──参照──▶ FileParseEditor.Core
 | `bool SectionExists(string section)`／`bool KeyExists(string section, string key)` | セクション・キーが文書に存在するか（追加前の重複の確認、コマンドの実行できる条件に使う） |
 | `Task OpenFileAsync(string path)` | 6-1 の 3・4。読み込みは別のスレッドで行う（7-6） |
 | `void CreateNewDocument()` | 6-2 の 2 |
-| `Task SaveFileAsync(string path)` | 6-8 の 3・4。書き込みは別のスレッドで行う（7-6） |
+| `Task SaveFileAsync(string path)` | 6-8 の 3〜5。書き込みと、保存した内容の診断情報の作成は別のスレッドで行う（7-6） |
 | `void SetValue(string section, string key, IReadOnlyList<LfcValue> values)` | 履歴を記録して、既存のキーの値を置き換える。キーがなければ例外（ライブラリの`Set`のように追加しない） |
 | `void AddKey(string section, string key, IReadOnlyList<LfcValue> values)` | 既存のキーがあれば例外。履歴を記録して追加する |
 | `bool RemoveKey(string section, string key)`／`bool AddSection(string section)`／`bool RemoveSection(string section)` | 履歴を記録して各操作を行う。対象がない（追加の場合は既にある）ため何もしなかった場合は`false`を返し、履歴も記録しない |
@@ -544,8 +546,8 @@ FileParseEditor.Tests ──参照──▶ FileParseEditor.Core
 1. 利用者がメニューの「上書き保存」を選ぶ。`MainWindow`は`SaveFileCommand`を実行する
 2. `MainViewModel`は`DocumentSession.FilePath`があることを確認する（なければ名前を付けて保存へ）
 3. `MainViewModel`は`DocumentSession.NeedsErrorLossConfirmation(FilePath)`が`true`のため、`IMessageService.ConfirmYesNo`で M03 を表示する。「いいえ」なら終了する
-4. `MainViewModel`は`IsBusy`を`true`にし、`DocumentSession.SaveFileAsync(FilePath)`の完了を待つ。`DocumentSession`は別のスレッドで`LfcDocument.Save`により書き込み、保存済みの内容を記録する
-5. `MainViewModel`は`IsBusy`を`false`に戻し、タイトル（「 *」を外す）を更新する
+4. `MainViewModel`は`IsBusy`を`true`にし、`DocumentSession.SaveFileAsync(FilePath)`の完了を待つ。`DocumentSession`は別のスレッドで`LfcDocument.Save`により書き込み、保存した内容を`LfcDocument.Parse`で読み込んだときの診断情報を作る。画面のスレッドに戻ってから、保存済みの内容と診断情報を記録する
+5. `MainViewModel`は`IsBusy`を`false`に戻し、タイトル（「 *」を外す）・診断情報一覧・ステータスバー（警告・エラーの件数）を更新する
 
 ### 8-5. 終了（F8）
 

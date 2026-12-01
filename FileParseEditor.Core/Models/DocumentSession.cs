@@ -3,7 +3,7 @@ using FileParserLib;
 namespace FileParseEditor.Core.Models;
 
 /// <summary>
-/// 編集中の文書と、ファイルのパス・読み込み時の診断情報・保存済みの内容・元に戻す履歴をまとめて管理する（基本設計書 7-3、7-5）。
+/// 編集中の文書と、ファイルのパス・ファイルの診断情報・保存済みの内容・元に戻す履歴をまとめて管理する（基本設計書 7-3、7-5）。
 /// 文書を変更する操作は、このクラスを通して行う（直前の状態を元に戻す履歴に記録するため）。
 /// </summary>
 internal sealed class DocumentSession
@@ -27,7 +27,7 @@ internal sealed class DocumentSession
     internal DocumentSession()
     {
         Document = LfcDocument.CreateEmpty();
-        LoadDiagnostics = Array.Empty<LfcDiagnostic>();
+        FileDiagnostics = Array.Empty<LfcDiagnostic>();
         CurrentText = Document.ToText();
         _savedText = CurrentText;
     }
@@ -38,8 +38,11 @@ internal sealed class DocumentSession
     /// <summary>開いたファイルの絶対パス。新規作成した文書は null。</summary>
     internal string? FilePath { get; private set; }
 
-    /// <summary>ファイルを開いた時点の診断情報。新規作成した文書は0件。編集・元に戻すでは変わらない。</summary>
-    internal IReadOnlyList<LfcDiagnostic> LoadDiagnostics { get; private set; }
+    /// <summary>
+    /// 開いた・保存したファイルの内容の診断情報（基本設計書 3-4-5）。新規作成した文書は0件。
+    /// 編集・元に戻すでは変わらない。保存すると、保存した内容の診断情報になる（エラーの行は保存されないため、通常は0件）。
+    /// </summary>
+    internal IReadOnlyList<LfcDiagnostic> FileDiagnostics { get; private set; }
 
     /// <summary>現在の文書の ToText() の結果（保存イメージ・「変更あり」の判定に使う）。</summary>
     internal string CurrentText { get; private set; }
@@ -51,7 +54,7 @@ internal sealed class DocumentSession
     internal bool CanUndo => _history.CanUndo;
 
     /// <summary>
-    /// ファイルを開く（基本設計書 6-1）。エラーを含むファイルも例外にせずに開き、診断情報を <see cref="LoadDiagnostics"/> に保持する。
+    /// ファイルを開く（基本設計書 6-1）。エラーを含むファイルも例外にせずに開き、診断情報を <see cref="FileDiagnostics"/> に保持する。
     /// 大きなファイルでも画面が止まらないよう、読み込みと保存イメージの作成は別のスレッドで行う（基本設計書 7-6）。
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> が null。</exception>
@@ -77,7 +80,7 @@ internal sealed class DocumentSession
     /// <summary>
     /// 文書をファイルに保存する（基本設計書 6-8）。文字コード・改行コードはライブラリの仕様（UTF-8 BOMなし、LF）による。
     /// 大きな文書でも画面が止まらないよう、書き込みは別のスレッドで行う（基本設計書 7-6）。
-    /// 保存すると、保存先を <see cref="FilePath"/> とし、「変更あり」を解除する。元に戻す履歴と診断情報は変えない。
+    /// 保存すると、保存先を <see cref="FilePath"/> とし、「変更あり」を解除し、診断情報を保存した内容のものにする。元に戻す履歴は変えない。
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> が null。</exception>
     /// <remarks>
@@ -90,13 +93,18 @@ internal sealed class DocumentSession
 
         var document = Document;
         var text = CurrentText;
-        var fullPath = await Task.Run(() =>
+        var (fullPath, diagnostics) = await Task.Run(() =>
         {
             document.Save(path);
-            return Path.GetFullPath(path);
+
+            // 保存した内容を読み込んだときの診断情報。開いたときのエラーの行は保存されていないため、
+            // 開いた時点の診断情報を残すと、ファイルにないエラーを表示し続けてしまう（基本設計書 6-8）
+            var savedDiagnostics = LfcDocument.Parse(text, LoadOptions).Diagnostics;
+            return (Path.GetFullPath(path), savedDiagnostics);
         });
 
         FilePath = fullPath;
+        FileDiagnostics = diagnostics;
         _savedText = text;
         if (_fileWithUnsavedErrorLines is not null && IsSamePath(fullPath, _fileWithUnsavedErrorLines))
         {
@@ -248,7 +256,7 @@ internal sealed class DocumentSession
     {
         Document = document;
         FilePath = filePath;
-        LoadDiagnostics = diagnostics;
+        FileDiagnostics = diagnostics;
         CurrentText = text;
         _savedText = text;
         _fileWithUnsavedErrorLines = null;

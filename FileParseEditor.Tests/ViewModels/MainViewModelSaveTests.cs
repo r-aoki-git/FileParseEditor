@@ -188,6 +188,67 @@ public class MainViewModelSaveTests : IDisposable
         Assert.Equal(ErrorContent, await File.ReadAllTextAsync(path));
     }
 
+    // ---- 保存した後の診断情報（基本設計書 3-4-5、6-8） ----
+
+    [Fact]
+    public async Task Save_ErrorFile_Yes_DiagnosticListAndStatusShowSavedFile()
+    {
+        await OpenAsync("errors.lfc", ErrorContent);
+        Assert.Single(_viewModel.Diagnostics);
+        Assert.EndsWith("警告 0件    エラー 1件", _viewModel.StatusText);
+        var notifications = 0;
+        ((System.Collections.Specialized.INotifyCollectionChanged)_viewModel.Diagnostics).CollectionChanged += (_, _) => notifications++;
+        _messages.ConfirmAnswers.Enqueue(true);
+
+        await ExecuteAsync(_viewModel.SaveFileCommand);
+
+        // 保存したファイルにはエラーの行がないため、ファイルにないエラーを表示し続けない（E-02）
+        Assert.Empty(_viewModel.Diagnostics);
+        Assert.EndsWith("警告 0件    エラー 0件", _viewModel.StatusText);
+        Assert.Equal(1, notifications);
+    }
+
+    [Fact]
+    public async Task Save_ErrorFile_No_KeepsDiagnosticList()
+    {
+        await OpenAsync("errors.lfc", ErrorContent);
+        _messages.ConfirmAnswers.Enqueue(false);
+
+        await ExecuteAsync(_viewModel.SaveFileCommand);
+
+        Assert.Single(_viewModel.Diagnostics);
+        Assert.EndsWith("エラー 1件", _viewModel.StatusText);
+    }
+
+    [Fact]
+    public async Task SaveAs_ErrorFile_ToOtherFile_DiagnosticListShowsSavedFile()
+    {
+        await OpenAsync("errors.lfc", ErrorContent);
+        _fileDialog.SaveFileDialogResult = Path.Combine(_dir.Path, "fixed.lfc");
+
+        await ExecuteAsync(_viewModel.SaveFileAsCommand);
+
+        Assert.Empty(_viewModel.Diagnostics);   // 開いているのは、エラーを含まない fixed.lfc になったため（E-03）
+        Assert.EndsWith("エラー 0件", _viewModel.StatusText);
+    }
+
+    [Fact]
+    public async Task EditAndUndo_DoNotChangeDiagnosticList()
+    {
+        await OpenAsync("errors.lfc", ErrorContent);
+        var notifications = 0;
+        ((System.Collections.Specialized.INotifyCollectionChanged)_viewModel.Diagnostics).CollectionChanged += (_, _) => notifications++;
+        _viewModel.SelectedSection = _viewModel.Sections.Single(s => s.Name == "A");
+        _viewModel.SelectedKey = _viewModel.Keys[0];
+
+        _viewModel.EditingValueText = "5";
+        _viewModel.ApplyEditingValueCommand.Execute(null);
+        _viewModel.UndoEditCommand.Execute(null);
+
+        Assert.Single(_viewModel.Diagnostics);   // 保存するまでは、ファイルの内容は開いた時点のまま
+        Assert.Equal(0, notifications);
+    }
+
     // ---- 保存の失敗（M12） ----
 
     [Fact]
